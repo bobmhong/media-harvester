@@ -2,7 +2,6 @@
 
 import json
 import logging
-import os
 import re
 import sqlite3
 import threading
@@ -13,7 +12,7 @@ from pathlib import Path
 from urllib.parse import parse_qsl, urlsplit
 
 from . import catalog, media, monitor, query, wsl
-from .scan import fingerprint, open_regular
+from .scan import fingerprint, matches_handle, open_regular
 
 STATIC = Path(__file__).parent / "static"
 PREVIEWS = threading.BoundedSemaphore(2)
@@ -39,10 +38,10 @@ def preview(db, asset_id):
             if wsl.windows_mount(path) and not wsl.local(path):
                 continue
             with open_regular(path) as stream:
-                if fingerprint(os.fstat(stream.fileno())) != expected:
+                if not matches_handle(stream, expected):
                     continue
                 result = media.thumbnail(stream)
-                if fingerprint(os.fstat(stream.fileno())) == expected and result:
+                if matches_handle(stream, expected) and result:
                     return result
         except Exception:
             logging.getLogger(__name__).debug("Preview unavailable", exc_info=True)

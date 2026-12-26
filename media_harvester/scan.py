@@ -17,6 +17,15 @@ def fingerprint(st):
     return (st.st_size, st.st_mtime_ns, st.st_ctime_ns, f"{st.st_dev}:{st.st_ino}")
 
 
+def matches_handle(stream, expected):
+    actual = fingerprint(os.fstat(stream.fileno()))
+    # Windows file handles may report an unset creation time even when lstat has it.
+    # Keep ctime for path-to-path checks and cache invalidation.
+    if os.name == "nt":
+        return actual[:2] == expected[:2] and actual[3] == expected[3]
+    return actual == expected
+
+
 def open_regular(path):
     if path.is_symlink() or placeholder(path.lstat()):
         raise OSError("Symlink or cloud placeholder")
@@ -30,7 +39,7 @@ def open_regular(path):
 
 def identify(db, path, kind, signature, verify, report):
     with open_regular(path) as stream:
-        if fingerprint(os.fstat(stream.fileno())) != signature:
+        if not matches_handle(stream, signature):
             raise OSError("File replaced before reading")
         digest = hashlib.sha256()
         while True:
@@ -49,7 +58,7 @@ def identify(db, path, kind, signature, verify, report):
             info = media.inspect_media(stream, kind, report)
         report.switch("file_checks")
         if (
-            fingerprint(os.fstat(stream.fileno())) != signature
+            not matches_handle(stream, signature)
             or fingerprint(path.lstat()) != signature
         ):
             raise OSError("File changed during scan")

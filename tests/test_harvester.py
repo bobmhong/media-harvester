@@ -13,7 +13,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from media_harvester import catalog, cli, media, platforms, query, web, wsl
-from media_harvester.scan import probe, scan
+from media_harvester.scan import fingerprint, matches_handle, probe, scan
 
 
 class Library(unittest.TestCase):
@@ -129,6 +129,17 @@ class Library(unittest.TestCase):
             scan(self.db, self.root)
         with platforms.scan_lock(self.dbfile), self.assertRaises(ValueError):
             scan(self.db, self.a)
+
+    def test_windows_handle_creation_time(self):
+        fields = dict(st_size=15, st_mtime_ns=123, st_ctime_ns=456, st_dev=1, st_ino=42)
+        expected = fingerprint(SimpleNamespace(**fields))
+        handle = SimpleNamespace(**(fields | {"st_ctime_ns": -11644473600000000000}))
+        with patch("media_harvester.scan.os.name", "nt"), patch("os.fstat", return_value=handle):
+            stream = SimpleNamespace(fileno=lambda: 5)
+            self.assertTrue(matches_handle(stream, expected))
+            for field in ("st_size", "st_mtime_ns", "st_dev", "st_ino"):
+                with patch.object(handle, field, 0):
+                    self.assertFalse(matches_handle(stream, expected))
 
     def test_unstable_file(self):
         path = self.a / "photo.jpg"
