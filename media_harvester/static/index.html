@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Media Harvester</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <aside>
+    <header>
+      <svg width="38" height="38" viewBox="0 0 38 38" fill="none" aria-hidden="true">
+        <path d="M3 11L19 3L35 11L19 19Z" fill="#cded9f"/>
+        <path d="M3 19L19 27L35 19M3 27L19 35L35 27" stroke="#cded9f" stroke-width="3"/>
+      </svg>
+      Media Harvester
+    </header>
+    <h2>Library</h2>
+    <nav id="views" aria-label="Views"></nav>
+    <h2>Sources</h2>
+    <nav id="sources" aria-label="Sources"></nav>
+    <footer>Local catalog · Read only</footer>
+  </aside>
+  <main>
+    <div class="tools">
+      <input id="search" type="search" placeholder="Search filenames, tags, albums…" aria-label="Search library">
+      <select id="kind" aria-label="Media type">
+        <option value="">All media</option><option value="image">Images</option>
+        <option value="video">Video</option><option value="audio">Audio</option>
+      </select>
+      <button id="refresh" title="Reload the catalog">Refresh</button>
+    </div>
+    <details id="scan" hidden>
+      <summary id="scan-summary"></summary>
+      <progress id="scan-progress" aria-label="Items processed"></progress>
+      <p id="scan-current"></p>
+      <p id="scan-counts"></p>
+      <div id="scan-stages"></div>
+    </details>
+    <h1 id="title">All assets</h1>
+    <p id="description"></p>
+    <p id="warning" role="status"></p>
+    <div id="grid" aria-live="polite"></div>
+    <div class="pages"><button id="prev">Previous</button><span id="page"></span><button id="next">Next</button></div>
+  </main>
+  <dialog aria-labelledby="file">
+    <form method="dialog"><button>Close</button></form>
+    <div id="detail"></div>
+  </dialog>
+</body>
+</html>

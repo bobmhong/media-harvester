@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=65"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "media-harvester"
+version = "0.1.0"
+description = "A local, read-only media inventory across drives and cloud exports"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+images = ["Pillow>=10"]
+heic = ["Pillow>=10", "pillow-heif>=0.16"]
+photos = ["osxphotos>=0.72", "Pillow>=10", "pillow-heif>=0.16"]
+
+[project.scripts]
+media-harvester = "media_harvester.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["media_harvester*"]
+
+[tool.setuptools.package-data]
+media_harvester = ["static/*"]

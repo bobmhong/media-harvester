@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*.sqlite*
+*.db*
+*.egg-info/
+.venv/
+build/
+dist/
+.DS_Store
+
+.ruff_cache/
+assets.jsonl
+remote.jsonl
+
+*.scan.log*
